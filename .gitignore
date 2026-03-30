@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+n8n_data/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+deploy/.env
+deploy/n8n_data/
