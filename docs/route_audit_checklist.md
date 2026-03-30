@@ -2,6 +2,12 @@
 
 Use this checklist before any large Lovable prompt pass.
 
+## Before You Audit
+
+1. Snapshot the current Lovable code into a temporary `lovable-snapshot` branch or folder.
+2. Compare that snapshot against local `main`.
+3. If local and Lovable disagree on backend contracts, local wins.
+
 ## Route States
 
 For each route, mark one of:

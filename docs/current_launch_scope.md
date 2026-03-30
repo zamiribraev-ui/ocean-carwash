@@ -6,7 +6,7 @@ The current goal is to turn the already published `Lovable` UI into a real worki
 
 This is no longer a greenfield scaffold stage. The public app already exists:
 
-- `https://fasttrack-wash-app.lovable.app/`
+- `https://ocean-carwash.lovable.app/`
 
 The immediate implementation focus is:
 
@@ -15,6 +15,12 @@ The immediate implementation focus is:
 - one-click WhatsApp queue invite
 - basic admin management
 - `FastTrack` as a paid booking add-on with queue priority
+
+The working rule for this scope is:
+
+- local repo + `GitHub` are canonical
+- Lovable is a UI source/editor only
+- backend contract changes must follow local `supabase/` artifacts
 
 ## What Is In Scope Now
 

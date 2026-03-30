@@ -2,6 +2,8 @@
 
 ## 1. Use The Existing Lovable Project
 
+Treat the local repo and `GitHub` as canonical. Use the existing Lovable project as the UI source and editor, not as a second backend or schema authority.
+
 Use the existing published Lovable project instead of starting over:
 
 - Lovable project: `https://lovable.dev/projects/22b4f472-9e84-4664-8934-d9c2f7078358`
@@ -19,22 +21,34 @@ Before editing prompts or wiring data, walk the current published routes and mar
 
 Use the checklist in `docs/route_audit_checklist.md`.
 
+## 1.6. Snapshot Lovable Before Comparing
+
+Before merging anything from Lovable into local:
+
+1. Export or sync the current Lovable code into a temporary `lovable-snapshot` branch or folder.
+2. Compare that snapshot against local `main`.
+3. Pull over only the UI/page changes you actually want.
+4. Keep local `supabase/`, `.env.example`, and deployment docs as the canonical backend contract.
+
 ## 2. Create The Required Cloud Services
 
-1. Create or select the target Supabase project.
+1. Keep the existing Supabase project `qmavsvktzozfstizhgig`.
 2. Connect the existing Lovable project to that Supabase project.
 3. Set up `Twilio WhatsApp` credentials for the direct invite flow.
 
 ## 3. Apply The Database Contract
 
-For a fresh project run these files in Supabase SQL editor in order:
+Do not replay bootstrap SQL blindly on the already-created `OceanAutowash` project.
 
-1. `supabase/migrations/20260327_001_initial_schema.sql`
-2. `supabase/seed/001_seed.sql`
+1. Run the checks in `supabase/verification/001_cloud_contract_check.sql`.
+2. Compare the cloud state against local `supabase/migrations/`.
+3. If drift is found, add a new forward-only patch migration.
+4. Only use the full bootstrap files on a truly fresh project:
+   - `supabase/migrations/20260327_001_initial_schema.sql`
+   - `supabase/seed/001_seed.sql`
+   - `supabase/migrations/20260330_002_ocean_carwash_fasttrack.sql`
 
-For the already-created `OceanAutowash` project, also run:
-
-3. `supabase/migrations/20260330_002_ocean_carwash_fasttrack.sql`
+See `docs/cloud_reconciliation.md`.
 
 ## 4. Configure Supabase Auth
 
@@ -62,7 +76,7 @@ where phone = '+77000000001';
 
 ## 6. Deploy The Edge Functions
 
-Deploy:
+Deploy from the local repo so cloud stays aligned with the canonical source:
 
 - `supabase/functions/send-queue-invite`
 - `supabase/functions/twilio-status-callback`
@@ -106,7 +120,8 @@ This is intentionally not a fully automatic invite timer yet.
 1. Keep the existing project.
 2. Use `lovable/live_project_wiring_prompt.md` to run the route audit and focus the first pass.
 3. Use `lovable/refinement_prompts.md` to wire the audited queue, booking detail, customer, and admin pages.
-4. Sync the generated code to GitHub.
+4. Sync the generated code to GitHub on the same day.
+5. Do not let Lovable become a long-lived parallel source of truth.
 
 ## 9. Connect The Custom Domain
 
