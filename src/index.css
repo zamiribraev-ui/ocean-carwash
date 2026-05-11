@@ -1,0 +1,121 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Unbounded:wght@400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-display: 'Unbounded', sans-serif;
+    --font-body: 'Inter', sans-serif;
+
+    --background: 200 20% 98%;
+    --foreground: 210 20% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 210 20% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 20% 12%;
+
+    --primary: 200 80% 50%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 200 15% 93%;
+    --secondary-foreground: 210 20% 12%;
+
+    --muted: 200 15% 95%;
+    --muted-foreground: 210 10% 45%;
+
+    --accent: 195 90% 45%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 200 15% 90%;
+    --input: 200 15% 90%;
+    --ring: 200 80% 50%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 200 20% 98%;
+    --sidebar-foreground: 210 10% 30%;
+    --sidebar-primary: 200 80% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 200 15% 95%;
+    --sidebar-accent-foreground: 210 10% 30%;
+    --sidebar-border: 200 15% 90%;
+    --sidebar-ring: 200 80% 50%;
+
+    /* Custom ocean tokens */
+    --surface-elevated: 0 0% 100%;
+    --ocean: 200 80% 50%;
+    --ocean-light: 200 70% 65%;
+    --ocean-dark: 200 85% 35%;
+    --teal: 195 90% 45%;
+    --teal-light: 195 70% 65%;
+  }
+
+  .dark {
+    --background: 210 25% 7%;
+    --foreground: 200 15% 95%;
+    --card: 210 25% 10%;
+    --card-foreground: 200 15% 95%;
+    --popover: 210 25% 10%;
+    --popover-foreground: 200 15% 95%;
+    --primary: 200 75% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 20% 18%;
+    --secondary-foreground: 200 15% 95%;
+    --muted: 210 20% 15%;
+    --muted-foreground: 200 10% 55%;
+    --accent: 195 80% 50%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 210 15% 18%;
+    --input: 210 15% 18%;
+    --ring: 200 75% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-body);
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+  .font-body {
+    font-family: var(--font-body);
+  }
+  .text-gradient-ocean {
+    background: linear-gradient(135deg, hsl(200 80% 50%), hsl(195 90% 45%));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .gradient-ocean {
+    background: linear-gradient(135deg, hsl(200 80% 50%), hsl(195 90% 45%));
+  }
+  .gradient-hero {
+    background: linear-gradient(135deg, hsl(210 30% 8%) 0%, hsl(200 50% 12%) 50%, hsl(195 60% 18%) 100%);
+  }
+  .gradient-dark {
+    background: linear-gradient(135deg, hsl(210 30% 8%) 0%, hsl(200 40% 14%) 100%);
+  }
+  .shadow-ocean {
+    box-shadow: 0 8px 32px -8px hsl(200 80% 50% / 0.3);
+  }
+}

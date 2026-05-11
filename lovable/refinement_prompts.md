@@ -1,89 +1,134 @@
-# Refinement Prompts For Lovable
+# Ocean Carwash: Staged Lovable Prompts
 
-## Current Priority
+Use these prompts in order inside the existing Lovable project.
 
-The current published project already contains the route shell and most of the UI.
+## Prompt 2: Auth, Profile, Vehicles
 
-The highest priority is no longer generating more pages. The highest priority is auditing the published routes, wiring the placeholder pages to real `Supabase` data, and making the queue invite flow work end to end.
-
-For the current launch phase:
-
-- keep `queue invite` automation
-- keep `FastTrack` as a booking add-on, not a separate product
-- do not prioritize follow-up marketing automation
-- do not introduce full auto-send without operator confirmation
-- do not bring `n8n` into the runtime path
-
-## 0. Audit First
-
-Before applying any targeted refinement prompt, check the published routes and mark each as:
-
-- `live_data`
-- `placeholder`
-- `broken`
-
-Use this audit to decide where to spend prompt budget. Do not rewrite routes that are already correctly wired.
-
-## 1. Connect The Booking Flow
-
-Use Supabase RPC `get_available_slots` on the booking page.
+```text
+Now wire authentication and customer account pages to the connected Supabase backend.
 
 Requirements:
-- When the user chooses service and date, load available slots from RPC.
-- Show slots in the location timezone.
-- Let the user toggle `FastTrack` and show its surcharge before submit.
-- Disable submit until a vehicle and slot are selected.
-- On submit call RPC `create_booking`.
-- Pass `p_fasttrack_enabled` when selected.
-- After successful booking redirect to `/my-bookings` and show a success state.
-- Handle slot race conditions by showing a friendly message if the slot was taken.
+- Keep phone OTP auth with Supabase Auth.
+- Resolve roles from profiles.role with values customer, operator, admin.
+- Keep route guards based on profiles.role.
+- /profile must read and update profiles.full_name, whatsapp_service_consent, marketing_consent.
+- /profile must call generate_recommendations with p_customer_id and read service_recommendations using customer_id and status = open.
+- /vehicles must read vehicles by customer_id and use the existing upsert_vehicle RPC for create/update.
+- /my-bookings must read bookings by customer_id and use slot_start / slot_end.
+- Show FastTrack on booking cards when fasttrack_enabled is true.
+- Use Ocean Carwash branding in all text.
+- Keep the UI mobile-first and preserve the current visual style.
+```
 
-## 2. Build The Operator Queue
+## Prompt 3: Booking Flow and FastTrack
 
-Improve `/operator/queue`.
+```text
+Now wire the booking flow to the existing Supabase booking contract.
+
+Requirements for /services:
+- Show only bookable wash services from the real services table.
+- Do not rely on sort_order if it is not present.
+- Keep Ocean Carwash branding.
+- Explain that FastTrack is an add-on chosen during booking, not the product name.
+
+Requirements for /book:
+- Load active locations from locations.
+- Load only wash services from services where service_type = wash.
+- Load customer vehicles by customer_id.
+- Load slots using the existing RPC get_available_slots with:
+  - p_location_id
+  - p_service_id
+  - p_booking_date
+- Read slot_start and slot_end from the RPC response.
+- Create bookings using the existing create_booking contract with:
+  - p_location_id
+  - p_service_id
+  - p_vehicle_id
+  - p_slot_start
+  - p_customer_note
+  - p_fasttrack_enabled
+  - p_fasttrack_surcharge
+- Add a FastTrack toggle on the booking screen.
+- Read the default FastTrack surcharge from locations.fasttrack_surcharge.
+- Booking success state must say the request was accepted/booked, not instantly operator-confirmed.
+- Preserve current UI style and mobile usability.
+```
+
+## Prompt 4: Operator Queue and Booking Detail
+
+```text
+Now wire the operator workflow to the existing Supabase queue contracts.
+
+Requirements for /operator/queue:
+- Call mark_invite_ready_bookings before loading the queue.
+- Load the queue from get_operator_queue.
+- Use the returned fields from get_operator_queue:
+  - booking_id
+  - service_name
+  - customer_name
+  - phone
+  - vehicle_label
+  - slot_start
+  - status
+  - invite_ready
+  - fasttrack_enabled
+  - fasttrack_surcharge
+- Do not assume starts_at or pending.
+- Visually highlight FastTrack bookings.
+- Show invite-ready bookings in a dedicated block.
+
+Requirements for /operator/booking/:id:
+- Load booking details using the existing tables and current schema:
+  - bookings
+  - services
+  - vehicles
+  - profiles
+  - notification_logs
+  - service_recommendations
+- Use notification_logs as message history instead of booking_messages.
+- Use the booking status lifecycle:
+  - booked
+  - confirmed
+  - invite_ready
+  - invited
+  - arrived
+  - in_service
+  - completed
+  - no_show
+  - cancelled
+- Invoke the existing Edge Function send-queue-invite with body { bookingId }.
+- Preserve current UI and Ocean Carwash brand.
+```
+
+## Prompt 5: Admin Pages
+
+```text
+Now wire the admin pages to the existing Supabase schema without inventing unsupported columns.
 
 Requirements:
-- On page load call RPC `mark_invite_ready_bookings`.
-- Then call RPC `get_operator_queue`.
-- Group results into:
-  - `Готовы к приглашению`
-  - `Сегодня позже`
-  - `Завершенные и отмененные`
-- Add quick actions for status updates.
-- Add a prominent button `Пригласить в WhatsApp` that calls the Supabase Edge Function `send-queue-invite` with `{ bookingId }`.
-- After a successful invite refresh the queue and show a toast.
-- Visually highlight `FastTrack` bookings and place them ahead of non-`FastTrack` bookings when data arrives from RPC.
-- Keep this flow operator-triggered. Do not auto-send invites on a timer from the frontend.
+- /admin/settings must bind to real locations fields:
+  - name
+  - address
+  - timezone
+  - queue_invite_window_minutes
+  - fasttrack_surcharge
+- Do not assume locations.phone unless it already exists in the connected schema.
+- /admin/services must work with the current services schema including service_type and not depend on sort_order if unsupported.
+- /admin/schedule must use business_hours.weekday and preserve slot_interval_minutes.
+- /admin/templates must use notification_templates with:
+  - template_key
+  - name
+  - channel
+  - body
+  - is_active
+- Keep Ocean Carwash content and current visual language.
+```
 
-## 3. Build The Booking Detail View
+## Guardrails
 
-Improve `/operator/booking/:id`.
-
-Requirements:
-- Show customer name, phone, vehicle, service, time slot, current booking status, and `FastTrack` badge if enabled.
-- Show operator note and customer note.
-- Show recommendation cards from `service_recommendations` for the customer.
-- Show message history from `notification_logs`.
-- Allow operator to update the status using RPC `update_booking_status`.
-- Keep the `WhatsApp-приглашение` button and refresh the data after a successful send.
-
-## 4. Build The Admin Area
-
-Improve the admin pages.
-
-Requirements:
-- `/admin/services` manages active wash services, duration, price, and description.
-- `/admin/schedule` manages business hours and wash bays.
-- `/admin/templates` manages notification templates.
-- `/admin/settings` shows the current location, queue invite window, and default `FastTrack` surcharge.
-- Use forms and tables with inline success/error feedback.
-
-## 5. Polish The Customer Area
-
-Improve `/profile`, `/vehicles`, and `/my-bookings`.
-
-Requirements:
-- `/profile` shows consents and active recommendations.
-- `/vehicles` supports add/edit vehicle using RPC `upsert_vehicle`.
-- `/my-bookings` shows upcoming and past bookings with status chips and whether `FastTrack` was selected.
-- Add clear mobile layouts and strong empty states.
+Do not let Lovable:
+- rename the brand to FastTrack
+- create a second schema or second backend
+- switch to native Lovable DB
+- reintroduce `user_roles`, `booking_messages`, `starts_at`, `ends_at`, `pending`, or `user_id`
+- replace the current UI with a generic new template
